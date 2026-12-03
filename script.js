@@ -333,9 +333,16 @@ const UNLOCKED_TABS_B212 = [
     'group-gift',
     'group-activity',
     'group-location',
-    'group-transport'
+    'group-transport',
+    'group-career',
+    'group-factor',
+    'group-solution',
+    'group-form',
+    'group-other',
+    'tool-timer',
+    'tool-flashcards'
 ];
-const LOCKED_SUBTABS_B212 = ['trans-v-practice'];
+const LOCKED_SUBTABS_B212 = [];
 
 const UNLOCKED_TABS_B2 = [
     'flower-garden',
