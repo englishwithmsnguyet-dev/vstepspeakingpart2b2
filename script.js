@@ -1803,6 +1803,13 @@ let audioChunks = [];
 let audioStream = null;
 let recognition = null;
 let currentAudioBlobUrl = null;
+let recordingStartedAtMs = 0;
+
+window.getPart2StudentIdentity = () => ({
+    name: (state.student && state.student.name) || '',
+    classCode: (state.student && state.student.classCode) || '',
+    isTeacher: Boolean(state.isTeacher)
+});
 
 function initExamTimerAndRecorder() {
     const timerDisplay = document.getElementById('timer-display');
@@ -1971,8 +1978,21 @@ function initExamTimerAndRecorder() {
                     playbackBox.classList.remove('hidden');
                     playbackBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
+
+                if (window.VstepPart2Grader && typeof window.VstepPart2Grader.onRecordingReady === 'function') {
+                    const elapsedSec = recordingStartedAtMs
+                        ? Math.max(1, Math.round((Date.now() - recordingStartedAtMs) / 1000))
+                        : 10;
+                    const promptEl = document.getElementById('exam-prompt-content');
+                    const promptText = promptEl ? promptEl.textContent.replace(/\s+/g, ' ').trim() : '';
+                    window.VstepPart2Grader.onRecordingReady(audioBlob, elapsedSec, { promptText });
+                }
             };
 
+            recordingStartedAtMs = Date.now();
+            if (window.VstepPart2Grader && typeof window.VstepPart2Grader.onRecordingReset === 'function') {
+                window.VstepPart2Grader.onRecordingReset();
+            }
             mediaRecorder.start(1000);
 
             if (recognition) {
@@ -2171,6 +2191,10 @@ function initExamTimerAndRecorder() {
             state.timer.interval = null;
         }
         state.timer.isPaused = false;
+        recordingStartedAtMs = 0;
+        if (window.VstepPart2Grader && typeof window.VstepPart2Grader.onRecordingReset === 'function') {
+            window.VstepPart2Grader.onRecordingReset();
+        }
         setPhase('idle');
     }
 
