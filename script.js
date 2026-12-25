@@ -361,8 +361,42 @@ const UNLOCKED_TABS_B2 = [
 ];
 const LOCKED_SUBTABS_B2 = [];
 
+function _getCachedSp2b2Groups(cls) {
+    try {
+        const raw = JSON.parse(localStorage.getItem('vstep_remote_unlock_speakingpart2b2_v1') || 'null');
+        if (raw && raw.classCode === String(cls || '').toUpperCase().trim() && raw.cfg && Array.isArray(raw.cfg.groups)) return raw.cfg.groups;
+    } catch (_) {}
+    return null;
+}
+async function refreshRemoteSp2b2Unlock() {
+    if (window._sp2b2UnlockInFlight) return;
+    let sso = null;
+    try { sso = JSON.parse(localStorage.getItem('vstep_elearning_sso_v1') || 'null'); } catch (_) {}
+    if (!sso || sso.isTeacher || sso.isDemo || !sso.classCode || !sso.classPassword || !sso.studentName || !sso.email) return;
+    const cls = String(sso.classCode).toUpperCase().trim();
+    const apiUrl = 'https://script.google.com/macros/s/AKfycbyV8efK2p2EuHl24OVW3njDJfAl12OOsArvvxgXVX0du1aM1_EbmtkUrkac9d9uZLmL/exec';
+    window._sp2b2UnlockInFlight = true;
+    try {
+        const resp = await fetch(`${apiUrl}?action=student_profile&classCode=${encodeURIComponent(sso.classCode)}&classPassword=${encodeURIComponent(sso.classPassword)}&studentName=${encodeURIComponent(sso.studentName)}&email=${encodeURIComponent(sso.email)}&_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await resp.json();
+        const rec = res && res.ok && Array.isArray(res.assignments) && res.assignments.find(a => a && a.siteId === '__UNLOCK_CFG__' && a.siteName === 'speakingpart2b2');
+        if (rec && rec.instructions) {
+            const cfg = JSON.parse(rec.instructions);
+            if (cfg && Array.isArray(cfg.groups)) {
+                const prev = JSON.stringify(_getCachedSp2b2Groups(cls));
+                localStorage.setItem('vstep_remote_unlock_speakingpart2b2_v1', JSON.stringify({ classCode: cls, cfg, updatedAt: Date.now() }));
+                if (prev !== JSON.stringify(cfg.groups)) applyAccessControl(checkIfTeacher(state.student.name, state.student.classCode));
+            }
+        }
+    } catch (_) {} finally { window._sp2b2UnlockInFlight = false; }
+}
+setTimeout(refreshRemoteSp2b2Unlock, 800);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshRemoteSp2b2Unlock(); });
+
 function getUnlockedTabsForCurrentUser() {
     const classCode = (state.student.classCode || '').toUpperCase().trim();
+    const remoteG = _getCachedSp2b2Groups(classCode);
+    if (Array.isArray(remoteG)) return ['flower-garden', 'overview', 'tool-timer', 'tool-flashcards'].concat(remoteG);
     if (classCode === 'B2') {
         return UNLOCKED_TABS_B2;
     }
