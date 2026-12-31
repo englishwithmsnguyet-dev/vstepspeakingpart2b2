@@ -584,6 +584,7 @@ function initAuth() {
         isSubmitting = false;
 
         showToast(`Chào mừng ${finalName} - Lớp ${finalClass} đến với bài học Speaking Part 02! 🚀`);
+        if (window.VstepGrammarChecker) window.VstepGrammarChecker.refreshAll();
 
         initLearningProgress();
         if (state.completedSituations && state.completedSituations.length > 0) {
