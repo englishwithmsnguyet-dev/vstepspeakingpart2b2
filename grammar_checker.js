@@ -9,7 +9,7 @@
 
   if (global.VstepGrammarChecker) return;
 
-  var DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbxc4MbN460Gbce5mS-g5-cOXAA2GoHgTO7jpPUkDSxjcZz9nFJY4tpKIIKVa5n9A1Oa/exec';
+  var DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbz05RozUEV9USrYCzOPRxyqAfPv7QAhb1ubBKv0x4xlgEdjqFhSnbbBXAFdZmhYfo-k/exec';
   var STORAGE_PREFIX = 'vstep_sp2_grammar_v1::';
   var COOLDOWN_MS = 5000;
   var REQUEST_TIMEOUT_MS = 30000;
@@ -521,7 +521,7 @@
         if (!data || !data.ok) {
           var errMsg = (data && data.error) || 'Không nhận được phản hồi hợp lệ.';
           if (/unknown action/i.test(errMsg)) {
-            errMsg = 'Proxy Google Apps Script chưa cập nhật action mới (check_speaking_part2_grammar). Giáo viên cần dán bản mới của gemini_grader_proxy.gs và Deploy New version.';
+            errMsg = 'Proxy Google Apps Script riêng cho Part 2 chưa cập nhật action (check_speaking_part2_grammar). Giáo viên cần dán bản mới của gemini_part2_proxy.gs và Deploy New version.';
           }
           throw new Error(errMsg);
         }
