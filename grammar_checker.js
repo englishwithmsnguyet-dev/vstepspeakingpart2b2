@@ -195,6 +195,16 @@
       '.p2-gc-result.warn{border-color:rgba(245,158,11,0.55);background:rgba(245,158,11,0.06);}',
       '.p2-gc-result.err{border-color:rgba(239,68,68,0.5);background:rgba(239,68,68,0.06);}',
       '.p2-gc-res-head{display:flex;align-items:center;gap:0.5rem;font-weight:800;font-size:0.95rem;margin-bottom:0.45rem;flex-wrap:wrap;}',
+      '.p2-gc-level-badge{margin-left:auto;font-size:0.78rem;font-weight:800;padding:0.2rem 0.65rem;border-radius:999px;display:inline-flex;align-items:center;gap:0.32rem;}',
+      '.p2-gc-level-badge.lvl-low{background:rgba(239,68,68,0.14);color:#b91c1c;}',
+      '.p2-gc-level-badge.lvl-a2{background:rgba(245,158,11,0.18);color:#b45309;}',
+      '.p2-gc-level-badge.lvl-b1{background:rgba(37,99,235,0.14);color:#1d4ed8;}',
+      '.p2-gc-level-badge.lvl-b2{background:rgba(16,185,129,0.16);color:#047857;}',
+      'body.dark-theme .p2-gc-level-badge.lvl-low,body.dark-mode .p2-gc-level-badge.lvl-low,[data-theme="dark"] .p2-gc-level-badge.lvl-low{color:#fca5a5;}',
+      'body.dark-theme .p2-gc-level-badge.lvl-a2,body.dark-mode .p2-gc-level-badge.lvl-a2,[data-theme="dark"] .p2-gc-level-badge.lvl-a2{color:#fcd34d;}',
+      'body.dark-theme .p2-gc-level-badge.lvl-b1,body.dark-mode .p2-gc-level-badge.lvl-b1,[data-theme="dark"] .p2-gc-level-badge.lvl-b1{color:#93c5fd;}',
+      'body.dark-theme .p2-gc-level-badge.lvl-b2,body.dark-mode .p2-gc-level-badge.lvl-b2,[data-theme="dark"] .p2-gc-level-badge.lvl-b2{color:#6ee7b7;}',
+      '.p2-gc-level-note{font-size:0.84rem;color:var(--text-muted,#64748b);line-height:1.45;margin:-0.1rem 0 0.55rem;}',
       '.p2-gc-res-head.good{color:#047857;}',
       '.p2-gc-res-head.warn{color:#b45309;}',
       '.p2-gc-res-head.err{color:#b91c1c;}',
@@ -240,12 +250,30 @@
     }).join('') + '</div>';
   }
 
+  function getLevelBadgeClass(estLevel) {
+    var s = String(estLevel || '').trim().toUpperCase();
+    if (s === 'B2') return 'lvl-b2';
+    if (s === 'B1') return 'lvl-b1';
+    if (s === 'A2') return 'lvl-a2';
+    return 'lvl-low';
+  }
+
   function renderResultHtml(result) {
     if (!result) return '';
     var isGood = !!result.isGood;
     var cls = isGood ? 'good' : 'warn';
     var icon = isGood ? 'fa-circle-check' : 'fa-wand-magic-sparkles';
     var label = result.scoreLabel || (isGood ? 'Chuẩn khung & ngữ pháp!' : 'Cần chỉnh vài chỗ');
+    var estLevel = String(result.estimatedLevel || '').trim();
+    var levelBadgeHtml = estLevel
+      ? '<span class="p2-gc-level-badge ' + getLevelBadgeClass(estLevel) + '"><i class="fa-solid fa-chart-simple"></i> Ước lượng: ' + escHtml(estLevel) + '</span>'
+      : '';
+    var levelNoteHtml = estLevel
+      ? '<div class="p2-gc-level-note">' +
+          (result.levelReason ? '<strong>Đánh giá bậc:</strong> ' + escHtml(result.levelReason) + ' ' : '') +
+          '<span>(chỉ ước lượng ngữ pháp, từ vựng &amp; bố cục — chưa chấm phát âm/độ trôi chảy)</span>' +
+        '</div>'
+      : '';
     var errors = Array.isArray(result.errors) ? result.errors.filter(function (e) { return e && (e.wrong || e.fix || e.reason); }) : [];
 
     var errListHtml = errors.length
@@ -267,7 +295,8 @@
       : '';
 
     return '<div class="p2-gc-result ' + cls + '">' +
-      '<div class="p2-gc-res-head ' + cls + '"><i class="fa-solid ' + icon + '"></i> ' + escHtml(label) + '</div>' +
+      '<div class="p2-gc-res-head ' + cls + '"><i class="fa-solid ' + icon + '"></i> ' + escHtml(label) + levelBadgeHtml + '</div>' +
+      levelNoteHtml +
       renderFrameworkHtml(result.framework) +
       (result.feedback ? '<div class="p2-gc-feedback">' + escHtml(result.feedback) + '</div>' : '') +
       errListHtml +
@@ -498,6 +527,8 @@
         }
         var result = {
           level: data.level || level,
+          estimatedLevel: data.estimatedLevel || '',
+          levelReason: data.levelReason || '',
           isGood: !!data.isGood,
           scoreLabel: data.scoreLabel || (data.isGood ? 'Chuẩn khung & ngữ pháp!' : 'Cần chỉnh vài chỗ'),
           feedback: data.feedback || '',
